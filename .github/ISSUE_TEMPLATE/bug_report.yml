@@ -1,0 +1,68 @@
+name: Bug Report
+description: Report a bug in OCR, clinical normalization, API endpoints, frontend UI, or accessibility
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report an issue in **MedLens**.
+        **Security notice:** Please do not post real personal medical records or report security vulnerabilities here — use [GitHub Security Advisories](https://github.com/UdeepChowdary/MedLens/security/advisories/new) instead.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      description: Which part of MedLens is affected?
+      options:
+        - OCR & Image Preprocessing
+        - INN Normalization & Salt Extraction
+        - Clinical Monographs / RAG / AI Agent
+        - Backend API & Database (FastAPI / Postgres / Mongo)
+        - Frontend UI & PWA (Next.js)
+        - Accessibility (WCAG / Keyboard / TTS)
+        - CI / Docker / Deployment
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the Bug
+      description: A clear and concise description of what went wrong versus what you expected.
+      placeholder: Expected Dolo 650 strip to resolve to Paracetamol 650 mg, but got...
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to Reproduce
+      description: How can maintainers reproduce this issue?
+      value: |
+        1. Go to '...'
+        2. Upload/query '...'
+        3. Observe '...'
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, browser, Python/Node version, or deployment target (local vs Render/Vercel).
+      placeholder: |
+        - Deployment: Local / Production
+        - OS / Browser: Windows 11 / Chrome
+        - Python / Node version: 3.13 / 24
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or Screenshots
+      description: Paste any relevant API error payloads, pytest/Vitest output, or redacted screenshots (no personal PHI or API keys).
+      render: shell
+    validations:
+      required: false

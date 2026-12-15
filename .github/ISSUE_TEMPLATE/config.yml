@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security Vulnerability
+    url: https://github.com/UdeepChowdary/MedLens/security/advisories/new
+    about: Privately report security vulnerabilities via GitHub Security Advisories (do not open public issues).
+  - name: View Documentation & Architecture
+    url: https://github.com/UdeepChowdary/MedLens#readme
+    about: Review the MedLens README, API reference, and clinical safety guarantees before filing an issue.

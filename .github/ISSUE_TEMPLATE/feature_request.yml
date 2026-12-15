@@ -1,0 +1,47 @@
+name: Feature Request
+description: Propose a new capability, clinical monograph expansion, dataset sample, or UX improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggest an enhancement to **MedLens**. New clinical or packaging features should align with our zero-mock, deterministic, and section-level provenance principles.
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Proposal Category
+      options:
+        - Clinical Monographs & Drug Interactions
+        - Packaging Dataset & Annotations
+        - OCR & Extraction Accuracy
+        - Frontend UX & Accessibility
+        - Backend API & Infrastructure
+        - Documentation
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Clinical Need
+      description: What problem does this solve for patients, pharmacists, or developers?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe the expected behavior, API contract, or UI flow.
+    validations:
+      required: true
+
+  - type: textarea
+    id: provenance
+    attributes:
+      label: Authoritative Sources / References (if clinical)
+      description: If requesting new medicines or interactions, list PubChem CID, DailyMed SPL, WHO EML, or IPC/CDSCO references.
+    validations:
+      required: false
