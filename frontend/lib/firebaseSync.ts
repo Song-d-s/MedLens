@@ -9,6 +9,26 @@ export interface UserHealthProfile {
   updatedAt?: string;
 }
 
+const FIRESTORE_OP_TIMEOUT_MS = 4000;
+
+/**
+ * Bounds Firestore operations so unreachable or aborted WebChannel connections
+ * fall back cleanly to localStorage instead of stalling the UI.
+ */
+async function withFirestoreTimeout<T>(operation: Promise<T>, timeoutMs = FIRESTORE_OP_TIMEOUT_MS): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      operation,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Firestore operation timed out")), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 /**
  * Saves health profile to Cloud Firestore under users/{uid}/profile.
  * Gracefully falls back if Firestore is offline or uninitialized.
@@ -20,18 +40,20 @@ export async function saveProfileToFirestore(
   if (!db || !uid) return false;
   try {
     const userDocRef = doc(db, "users", uid);
-    await setDoc(
-      userDocRef,
-      {
-        profile: {
-          ...(profile.displayName !== undefined ? { displayName: profile.displayName } : {}),
-          allergies: profile.allergies,
-          conditions: profile.conditions,
-          medications: profile.medications ?? [],
-          updatedAt: new Date().toISOString(),
+    await withFirestoreTimeout(
+      setDoc(
+        userDocRef,
+        {
+          profile: {
+            ...(profile.displayName !== undefined ? { displayName: profile.displayName } : {}),
+            allergies: profile.allergies,
+            conditions: profile.conditions,
+            medications: profile.medications ?? [],
+            updatedAt: new Date().toISOString(),
+          },
         },
-      },
-      { merge: true }
+        { merge: true }
+      )
     );
     return true;
   } catch (err) {
@@ -49,7 +71,7 @@ export async function loadProfileFromFirestore(
   if (!db || !uid) return null;
   try {
     const userDocRef = doc(db, "users", uid);
-    const snap = await getDoc(userDocRef);
+    const snap = await withFirestoreTimeout(getDoc(userDocRef));
     if (snap.exists()) {
       const data = snap.data();
       if (data?.profile) {
@@ -89,7 +111,7 @@ export async function loadProfileFromFirestore(
 export async function deleteProfileFromFirestore(uid: string): Promise<boolean> {
   if (!db || !uid) return false;
   try {
-    await deleteDoc(doc(db, "users", uid));
+    await withFirestoreTimeout(deleteDoc(doc(db, "users", uid)));
     return true;
   } catch (err) {
     console.warn("Firestore profile deletion notice (non-fatal):", err);

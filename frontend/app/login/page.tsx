@@ -11,7 +11,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const redirectTarget = sanitizeRedirectPath(searchParams.get("redirect"));
 
-  const { user, loading, signInWithGoogle, signInWithEmail, signUpWithEmail, isFirebaseReady } = useAuth();
+  const { user, loading, signInWithGoogle, signInWithEmail, signUpWithEmail, signInAsGuest, isFirebaseReady } = useAuth();
 
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState("");
@@ -19,6 +19,7 @@ function LoginForm() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [guestLoading, setGuestLoading] = useState(false);
 
   // If already logged in, redirect to destination immediately
   useEffect(() => {
@@ -73,6 +74,24 @@ function LoginForm() {
       }
     } finally {
       setGoogleLoading(false);
+    }
+  };
+
+  const handleGuestSignIn = async () => {
+    setErrorMsg(null);
+    setGuestLoading(true);
+    try {
+      await signInAsGuest();
+      router.push(redirectTarget);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Guest sign-in failed";
+      if (msg.includes("auth/operation-not-allowed") || msg.includes("auth/admin-restricted-operation")) {
+        setErrorMsg("Guest demo sign-in is not enabled in Firebase Authentication yet. Please use Google or Email sign-in.");
+      } else {
+        setErrorMsg(msg);
+      }
+    } finally {
+      setGuestLoading(false);
     }
   };
 
@@ -140,7 +159,7 @@ function LoginForm() {
       <button
         type="button"
         onClick={handleGoogleSignIn}
-        disabled={googleLoading || isLoading}
+        disabled={googleLoading || isLoading || guestLoading}
         style={{
           width: "100%",
           display: "flex",
@@ -178,6 +197,36 @@ function LoginForm() {
         </svg>
         {googleLoading ? "Signing In with Google..." : "Continue with Google"}
       </button>
+
+      {/* 1-Click Isolated Guest Demo Sign In */}
+      <button
+        type="button"
+        onClick={handleGuestSignIn}
+        disabled={guestLoading || googleLoading || isLoading}
+        style={{
+          width: "100%",
+          marginTop: "10px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "8px",
+          padding: "12px 16px",
+          minHeight: "44px",
+          borderRadius: "8px",
+          border: "1px solid var(--blue-border)",
+          backgroundColor: "var(--surface-blue)",
+          color: "var(--blue)",
+          fontWeight: 600,
+          fontSize: "14px",
+          cursor: guestLoading ? "wait" : "pointer",
+          transition: "background-color 0.15s ease",
+        }}
+      >
+        {guestLoading ? "Starting Guest Session..." : "Continue as Guest (Demo)"}
+      </button>
+      <p style={{ marginTop: "6px", textAlign: "center", fontSize: "12px", color: "var(--text-secondary)" }}>
+        Instant isolated session — no email or password required.
+      </p>
 
       <div
         style={{
@@ -272,7 +321,7 @@ function LoginForm() {
             padding: "12px",
             fontWeight: 600,
           }}
-          disabled={isLoading || googleLoading}
+          disabled={isLoading || googleLoading || guestLoading}
         >
           {isLoading ? "Processing..." : isSignUp ? "Create Free Account" : "Sign In & Continue"}
         </button>
